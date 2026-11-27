@@ -21,6 +21,7 @@ use Inertia\Inertia;
 */
 
 Route::get('/', [LandingController::class, 'index'])->name('landing');
+Route::get('/uslugi/{slug}', [LandingController::class, 'service'])->name('service');
 Route::get('/gallery', [LandingController::class, 'gallery']);
 Route::post('/reviews', [ReviewController::class, 'submit'])->name('reviews.store');
 Route::get('/reviews', [ReviewController::class, 'list']);

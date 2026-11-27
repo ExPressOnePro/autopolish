@@ -16,7 +16,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Prime Detail'),
+    'name' => env('APP_NAME', 'avtopolirovka.md'),
 
     /*
     |--------------------------------------------------------------------------

@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Review;
+use App\Services\GoogleReviews;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
@@ -10,38 +10,46 @@ use Inertia\Inertia;
 
 class LandingController extends Controller
 {
-    public function index()
+    public function index(GoogleReviews $googleReviews)
     {
-        $stats = Cache::remember('landing.review_stats', 300, function () {
-            $averageRating = Review::avg('rating');
-
-            return [
-                'averageRating' => $averageRating ? round($averageRating, 2) : 0,
-                'totalReviews' => Review::count(),
-            ];
-        });
-
-        $reviews = Review::orderByDesc('created_at')->take(20)->get();
+        $google = $googleReviews->forLanding();
 
         return Inertia::render('HomeTest', [
             'image' => $this->publicImage('images/AutoPolish.jpg', 'images/logo.png'),
-            'before' => $this->publicImage('images/before2.webp'),
-            'after' => $this->publicImage('images/after1.webp'),
-            'averageRating' => $stats['averageRating'],
-            'totalReviews' => $stats['totalReviews'],
-            'reviews' => $reviews,
+            'before' => $this->publicImage('images/before-after/body-before.jpg', 'images/before2.webp'),
+            'after' => $this->publicImage('images/before-after/body-after.jpg', 'images/after1.webp'),
+            'averageRating' => $google['averageRating'],
+            'totalReviews' => $google['totalReviews'],
+            'reviews' => $google['reviews'],
+            'reviewsUrl' => $google['reviewsUrl'],
+            'writeUrl' => $google['writeUrl'],
+            'mapsUrl' => $google['mapsUrl'],
+        ]);
+    }
+
+    public function service(string $slug)
+    {
+        $allowed = ['polirovka', 'fary', 'keramika', 'ppf', 'prodazha'];
+        abort_unless(in_array($slug, $allowed, true), 404);
+
+        return Inertia::render('ServicePage', [
+            'slug' => $slug,
         ]);
     }
 
     public function gallery(): JsonResponse
     {
-        $gallery = Cache::remember('landing.gallery.v4', 300, function () {
-            $fromGallery = $this->listPublicImages('images/gallery');
-            if ($fromGallery !== []) {
-                return $fromGallery;
-            }
-
-            return $this->listPublicImages('images/services');
+        $gallery = Cache::remember('landing.gallery.v5', 300, function () {
+            return [
+                '/images/portfolio/d06-scuff-after.jpg',
+                '/images/portfolio/d02-bumper-after.jpg',
+                '/images/portfolio/d04-dent-after.jpg',
+                '/images/portfolio/d07-headlight-after.jpg',
+                '/images/portfolio/d03-hood-after.jpg',
+                '/images/before-after/pairs/pol7-after.jpg',
+                '/images/before-after/pairs/pol2-after.jpg',
+                '/images/before-after/pairs/pol3-after.jpg',
+            ];
         });
 
         return response()->json(array_values($gallery));
@@ -57,25 +65,5 @@ class LandingController extends Controller
         }
 
         return '/'.ltrim($candidates[0], '/');
-    }
-
-    private function listPublicImages(string $dir): array
-    {
-        $full = public_path($dir);
-        if (! File::isDirectory($full)) {
-            return [];
-        }
-
-        return collect(File::files($full))
-            ->filter(fn ($file) => $this->isImageExt($file->getExtension()))
-            ->sortBy(fn ($file) => $file->getFilename())
-            ->map(fn ($file) => '/'.trim($dir, '/').'/'.$file->getFilename())
-            ->values()
-            ->all();
-    }
-
-    private function isImageExt(string $ext): bool
-    {
-        return in_array(strtolower($ext), ['jpg', 'jpeg', 'png', 'webp', 'gif'], true);
     }
 }

@@ -1,35 +1,42 @@
+import { useEffect, useRef, useState } from 'react';
 import OptimizedImage from '@/Components/OptimizedImage';
 
 const zones = [
     {
         title: 'Кузов и ЛКП',
         desc: 'Полировка, удаление царапин и восстановление глубокого блеска',
-        icon: '✨',
+        image: '/images/portfolio/d03-hood-after.jpg',
+        alt: 'Глубокий блеск лака после полировки, отражение неба на капоте',
     },
     {
         title: 'Салон 360°',
         desc: 'Химчистка, кожа, пластик, потолок — без пятен и запахов',
-        icon: '🪑',
+        image: '/images/sale-ready/interior.jpg',
+        alt: 'Чистый салон: кожаные сиденья, пластик и потолок без пятен',
     },
     {
         title: 'Стёкла и фары',
         desc: 'Кристальная прозрачность и яркий свет фар',
-        icon: '💡',
+        image: '/images/portfolio/d07-headlight-after.jpg',
+        alt: 'Прозрачная фара после полировки оптики',
     },
     {
         title: 'Диски и шины',
         desc: 'Чернение резины, очистка дисков, блеск как в шоуруме',
-        icon: '🛞',
+        image: '/images/portfolio/d08-wheel-after.jpg',
+        alt: 'Чистый диск и чернёная резина',
     },
     {
         title: 'Моторный отсек',
         desc: 'Аккуратная мойка и детейлинг под капотом',
-        icon: '⚙️',
+        image: '/images/sale-ready/engine.jpg',
+        alt: 'Чистый моторный отсек после мойки',
     },
     {
         title: 'Финиш для показа',
         desc: 'Антидождь, защита и подготовка к фото для объявления',
-        icon: '📸',
+        image: '/images/sale-ready/listing.jpg',
+        alt: 'Автомобиль после подготовки, кадр как для объявления',
     },
 ];
 
@@ -38,6 +45,58 @@ const benefits = [
     { value: '×2', label: 'быстрее находится покупатель' },
     { value: '360°', label: 'полный охват деталей' },
 ];
+
+function SaleReadyVideo() {
+    const videoRef = useRef(null);
+    const [loadVideo, setLoadVideo] = useState(false);
+
+    useEffect(() => {
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduceMotion) return undefined;
+
+        const start = () => setLoadVideo(true);
+        if ('requestIdleCallback' in window) {
+            const id = window.requestIdleCallback(start, { timeout: 1800 });
+            return () => window.cancelIdleCallback(id);
+        }
+        const t = window.setTimeout(start, 400);
+        return () => window.clearTimeout(t);
+    }, []);
+
+    useEffect(() => {
+        const video = videoRef.current;
+        if (!video || !loadVideo) return undefined;
+        video.load();
+        video.play().catch(() => {});
+        return undefined;
+    }, [loadVideo]);
+
+    return (
+        <div className="relative aspect-video w-full bg-[#070d14]">
+            <img
+                src="/videos/sale-ready-360-poster.jpg"
+                alt=""
+                aria-hidden="true"
+                className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${
+                    loadVideo ? 'opacity-0' : 'opacity-100'
+                }`}
+            />
+            <video
+                ref={videoRef}
+                className="absolute inset-0 h-full w-full object-cover"
+                autoPlay={loadVideo}
+                muted
+                loop
+                playsInline
+                preload="none"
+                poster="/videos/sale-ready-360-poster.jpg"
+                aria-label="Коммерческое видео подготовки автомобиля к продаже"
+            >
+                {loadVideo && <source src="/videos/sale-ready-360.mp4" type="video/mp4" />}
+            </video>
+        </div>
+    );
+}
 
 export default function SaleReady360({ scrollToId }) {
     return (
@@ -50,7 +109,6 @@ export default function SaleReady360({ scrollToId }) {
 
             <div className="container mx-auto max-w-6xl px-4">
                 <div className="grid lg:grid-cols-2 gap-10 lg:gap-14 items-center">
-                    {/* Текст и CTA */}
                     <div>
                         <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider text-emerald-400 border border-emerald-500/30 bg-emerald-500/10">
                             Sale Ready 360°
@@ -86,56 +144,33 @@ export default function SaleReady360({ scrollToId }) {
 
                         <div className="mt-8 flex flex-col sm:flex-row gap-3">
                             <button
-                                onClick={() => scrollToId?.('Контакты')}
-                                className="w-full sm:w-auto px-8 py-3.5 rounded-xl font-semibold text-white bg-gradient-to-r from-emerald-500 to-green-500 hover:opacity-90 transition shadow-lg shadow-emerald-500/20"
+                                type="button"
+                                onClick={() => {
+                                    if (typeof window !== 'undefined') {
+                                        window.dispatchEvent(new CustomEvent('open-lead-modal'));
+                                    }
+                                }}
+                                className="w-full sm:w-auto px-8 py-3.5 rounded-full font-semibold text-white bg-gradient-to-r from-emerald-500 to-green-500 hover:opacity-90 transition shadow-lg shadow-emerald-500/20"
                             >
-                                Записаться на подготовку
+                                Отправить заявку
                             </button>
                             <button
+                                type="button"
                                 onClick={() => scrollToId?.('Цены')}
-                                className="w-full sm:w-auto px-8 py-3.5 rounded-xl font-semibold text-white border border-[#1b3247] hover:border-emerald-500/50 hover:text-emerald-300 transition"
+                                className="w-full sm:w-auto px-8 py-3.5 rounded-full font-semibold text-white border border-[#1b3247] hover:border-emerald-500/50 hover:text-emerald-300 transition"
                             >
                                 Смотреть пакет Sale Ready
                             </button>
                         </div>
                     </div>
 
-                    {/* Визуал 360° */}
                     <div className="relative">
-                        <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden border border-[#1b3247] shadow-2xl shadow-emerald-500/10">
-                            <OptimizedImage
-                                src="/images/AutoPolish.jpg"
-                                alt="Автомобиль после подготовки к продаже"
-                                aspectRatio="4 / 3"
-                                sizes="(max-width: 1024px) 100vw, 50vw"
-                                wrapperClassName="relative"
-                                className="object-cover"
-                            />
-                            <div className="absolute inset-0 bg-gradient-to-t from-[#05080c] via-transparent to-transparent" />
-
-                            {/* Кольцо 360° */}
-                            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                                <div className="w-32 h-32 sm:w-40 sm:h-40 rounded-full border-2 border-dashed border-emerald-400/40 flex items-center justify-center animate-[spin_30s_linear_infinite]">
-                                    <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-[#0c1826]/90 backdrop-blur-md border border-emerald-500/30 flex flex-col items-center justify-center animate-[spin_30s_linear_infinite_reverse]">
-                                        <span className="text-2xl sm:text-3xl font-bold text-emerald-400">360°</span>
-                                        <span className="text-[10px] sm:text-xs text-gray-400 uppercase tracking-widest">полный</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
-                                <span className="px-3 py-1.5 rounded-lg bg-black/60 backdrop-blur-sm text-xs sm:text-sm text-white">
-                                    До показа покупателю
-                                </span>
-                                <span className="px-3 py-1.5 rounded-lg bg-emerald-500/90 text-xs sm:text-sm font-semibold text-black">
-                                    Готово к продаже
-                                </span>
-                            </div>
+                        <div className="relative overflow-hidden rounded-2xl border border-[#1b3247] bg-[#070d14] shadow-2xl shadow-emerald-500/10 sm:rounded-3xl">
+                            <SaleReadyVideo />
                         </div>
                     </div>
                 </div>
 
-                {/* Зоны подготовки */}
                 <div className="mt-14 sm:mt-16">
                     <h3 className="text-center text-xl sm:text-2xl font-semibold text-white mb-8">
                         Что входит в подготовку 360°
@@ -143,28 +178,34 @@ export default function SaleReady360({ scrollToId }) {
 
                     <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
                         {zones.map((zone, i) => (
-                            <div
+                            <article
                                 key={zone.title}
-                                className="group relative p-5 sm:p-6 rounded-2xl bg-[#0c1826]/60 border border-[#1b3247] hover:border-emerald-500/40 transition-all duration-300"
+                                className="group overflow-hidden rounded-2xl bg-[#0c1826]/60 border border-[#1b3247] hover:border-emerald-500/40 transition-all duration-300"
                             >
-                                <div className="absolute top-4 right-4 text-xs font-mono text-emerald-500/50">
-                                    {String(i + 1).padStart(2, '0')}
+                                <div className="relative">
+                                    <OptimizedImage
+                                        src={zone.image}
+                                        alt={zone.alt}
+                                        aspectRatio="16 / 9"
+                                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                                    />
+                                    <span className="absolute top-3 left-3 rounded-lg bg-black/70 px-2 py-1 text-xs font-mono text-emerald-300">
+                                        {String(i + 1).padStart(2, '0')}
+                                    </span>
                                 </div>
-                                <span className="text-2xl" role="img" aria-hidden="true">
-                                    {zone.icon}
-                                </span>
-                                <h4 className="mt-3 text-lg font-semibold text-white group-hover:text-emerald-300 transition-colors">
-                                    {zone.title}
-                                </h4>
-                                <p className="mt-2 text-sm text-gray-400 leading-relaxed">
-                                    {zone.desc}
-                                </p>
-                            </div>
+                                <div className="p-5">
+                                    <h4 className="text-lg font-semibold text-white group-hover:text-emerald-300 transition-colors">
+                                        {zone.title}
+                                    </h4>
+                                    <p className="mt-2 text-sm text-gray-400 leading-relaxed">
+                                        {zone.desc}
+                                    </p>
+                                </div>
+                            </article>
                         ))}
                     </div>
                 </div>
 
-                {/* Итоговый баннер */}
                 <div className="mt-10 sm:mt-12 p-6 sm:p-8 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-[#0c1826] to-green-500/10 border border-emerald-500/20 text-center">
                     <p className="text-lg sm:text-xl text-white font-medium text-balance">
                         Первое впечатление решает всё — покупатель оценивает машину за 30 секунд.

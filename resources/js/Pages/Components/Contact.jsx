@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import axiosInstance from '@/Pages/axiosInstance.js';
+import { openLeadModal } from '@/Pages/Components/LeadModal.jsx';
 import { site } from '@/config/site';
 
 const place = {
@@ -19,93 +18,63 @@ const mapsEmbed =
     'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2720.06!2d28.758927!3d47.0374211!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x40cbd7007acefa6f%3A0xca8f2c22dc797176!2z0J_QvtC70LjRgNC-0LLQutCwINCw0LLRgtC-0LzQvtCx0LjQu9C10Lk!5e0!3m2!1sru!2smd!4v1740000000000!5m2!1sru!2smd';
 
 export default function Contact() {
-    const [statusMsg, setStatusMsg] = useState('');
-    const [name, setName] = useState('');
-    const [phoneValue, setPhoneValue] = useState('');
-    const [message, setMessage] = useState('');
-
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-
-        if (!phoneValue.trim()) {
-            setStatusMsg('Укажите телефон — перезвоним в течение 15 минут.');
-            return;
-        }
-
-        const formData = new FormData();
-        formData.append('name', name);
-        formData.append('phone', phoneValue);
-        formData.append('message', message);
-
-        setStatusMsg('Отправка...');
-
-        try {
-            const res = await axiosInstance.post('/lead/send', formData, {
-                headers: { 'Content-Type': 'multipart/form-data' },
-            });
-
-            if (res.data.status === 'success') {
-                setStatusMsg('Готово! Скоро свяжемся с вами.');
-                setName('');
-                setPhoneValue('');
-                setMessage('');
-            } else {
-                setStatusMsg(res.data.message || 'Не удалось отправить. Попробуйте ещё раз.');
-            }
-        } catch (err) {
-            console.error(err);
-            setStatusMsg('Ошибка сети. Позвоните: ' + site.phone);
-        }
-    };
-
     return (
         <section className="px-4 py-10 sm:py-14">
-            <div className="max-w-2xl mx-auto">
-                <div className="text-center mb-8">
-                    <h2 className="text-2xl sm:text-3xl font-bold text-white">Контакты</h2>
-                    <p className="mt-2 text-gray-400 text-sm sm:text-base">
-                        Полировка авто в Кишинёве — звоните или пишите
+            <div className="mx-auto max-w-2xl">
+                <div className="mb-8 text-center">
+                    <h2 className="text-2xl font-bold text-white sm:text-3xl">Контакты</h2>
+                    <p className="mt-2 text-sm text-gray-400 sm:text-base">
+                        Полировка авто в Кишинёве — звоните или оставьте заявку
                     </p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+                <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
                     <a
                         href={`tel:${site.phone}`}
-                        className="flex flex-col items-center justify-center gap-1 py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition"
+                        className="btn-blue flex-col gap-1 !rounded-full text-sm"
                     >
                         <span>Позвонить</span>
-                        <span className="text-xs opacity-90">{site.phone}</span>
+                        <span className="text-xs opacity-90">{site.phoneDisplay}</span>
                     </a>
                     <a
                         href={site.whatsapp}
                         target="_blank"
                         rel="noreferrer"
-                        className="flex flex-col items-center justify-center gap-1 py-3 px-4 rounded-xl bg-green-600 hover:bg-green-700 text-white text-sm font-medium transition"
+                        className="flex flex-col items-center justify-center gap-1 rounded-full bg-green-600 px-4 py-3 text-sm font-medium text-white transition hover:bg-green-700"
                     >
                         <span>WhatsApp</span>
-                        <span className="text-xs opacity-90">{site.phone}</span>
+                        <span className="text-xs opacity-90">{site.phoneDisplay}</span>
                     </a>
                     <a
                         href={site.telegram}
                         target="_blank"
                         rel="noreferrer"
-                        className="flex flex-col items-center justify-center gap-1 py-3 px-4 rounded-xl bg-[#0c1826] border border-[#1b3247] hover:border-blue-500 text-white text-sm font-medium transition"
+                        className="flex flex-col items-center justify-center gap-1 rounded-full border border-[#1b3247] bg-[#0c1826] px-4 py-3 text-sm font-medium text-white transition hover:border-blue-500"
                     >
                         <span>Telegram</span>
-                        <span className="text-xs opacity-90">{site.phone}</span>
+                        <span className="text-xs opacity-90">{site.phoneDisplay}</span>
                     </a>
                 </div>
 
-                <div className="mb-6 p-4 rounded-xl bg-[#0c1826] border border-[#1b3247] text-center">
-                    <p className="text-white font-medium">{place.name}</p>
-                    <p className="text-gray-300 text-sm mt-1">{place.address}</p>
-                    <p className="text-gray-400 text-sm mt-2">{site.hours}</p>
-                    <div className="flex flex-col sm:flex-row gap-2 justify-center mt-4">
+                <div className="mb-6 rounded-2xl border border-[#1b3247] bg-[#0c1826] p-5 text-center sm:p-6">
+                    <p className="font-medium text-white">{place.name}</p>
+                    <p className="mt-1 text-sm text-gray-300">{place.address}</p>
+                    <p className="mt-2 text-sm text-gray-400">{site.hours}</p>
+
+                    <button
+                        type="button"
+                        onClick={openLeadModal}
+                        className="btn-blue mt-5 w-full sm:w-auto sm:min-w-[240px]"
+                    >
+                        Отправить заявку
+                    </button>
+
+                    <div className="mt-4 flex flex-col justify-center gap-2 sm:flex-row">
                         <a
                             href={mapsDirections}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition"
+                            className="btn-blue gap-2 !px-5 !py-2.5 text-sm"
                         >
                             Проложить маршрут
                         </a>
@@ -113,63 +82,14 @@ export default function Contact() {
                             href={mapsPlaceUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#101f30] border border-[#1b3247] hover:border-blue-500 text-blue-400 text-sm font-medium transition"
+                            className="inline-flex items-center justify-center gap-2 rounded-full border border-[#1b3247] bg-[#101f30] px-5 py-2.5 text-sm font-medium text-blue-400 transition hover:border-blue-500"
                         >
                             Google Maps
                         </a>
                     </div>
                 </div>
 
-                <form
-                    onSubmit={handleSubmit}
-                    className="bg-[#0c1826] border border-[#1b3247] rounded-2xl p-5 sm:p-6 space-y-3"
-                >
-                    <input
-                        type="text"
-                        placeholder="Имя"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        className="w-full bg-[#101f30] text-white border border-[#1b3247] rounded-xl px-4 py-3 text-base placeholder:text-gray-500 focus:border-blue-500 focus:outline-none"
-                    />
-                    <input
-                        type="tel"
-                        placeholder={`Телефон * (например ${site.phone})`}
-                        value={phoneValue}
-                        onChange={(e) => setPhoneValue(e.target.value)}
-                        required
-                        className="w-full bg-[#101f30] text-white border border-[#1b3247] rounded-xl px-4 py-3 text-base placeholder:text-gray-500 focus:border-blue-500 focus:outline-none"
-                    />
-                    <textarea
-                        placeholder="Что нужно сделать? (марка, модель, услуга)"
-                        value={message}
-                        onChange={(e) => setMessage(e.target.value)}
-                        rows={3}
-                        className="w-full bg-[#101f30] text-white border border-[#1b3247] rounded-xl px-4 py-3 text-base placeholder:text-gray-500 focus:border-blue-500 focus:outline-none resize-none"
-                    />
-
-                    <button
-                        type="submit"
-                        className="w-full py-3 rounded-xl bg-gradient-to-r from-blue-500 to-cyan-500 text-white font-semibold hover:opacity-90 transition"
-                    >
-                        Отправить заявку
-                    </button>
-
-                    {statusMsg && (
-                        <p
-                            className={`text-center text-sm ${
-                                statusMsg.includes('Ошибка') || statusMsg.includes('Не удалось') || statusMsg.includes('Укажите')
-                                    ? 'text-red-400'
-                                    : statusMsg === 'Отправка...'
-                                      ? 'text-gray-400'
-                                      : 'text-green-400'
-                            }`}
-                        >
-                            {statusMsg}
-                        </p>
-                    )}
-                </form>
-
-                <div className="mt-6 rounded-xl overflow-hidden border border-[#1b3247] h-56 sm:h-72">
+                <div className="h-56 overflow-hidden rounded-xl border border-[#1b3247] sm:h-72">
                     <iframe
                         src={mapsEmbed}
                         width="100%"

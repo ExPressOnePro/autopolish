@@ -1,0 +1,2 @@
+import{s as i}from"./site-IJrathbh.js";function a(t=""){const n=t?`Здравствуйте, хочу записаться. Услуга: ${t}.`:"Здравствуйте, хочу записаться на детейлинг.";return`https://wa.me/${i.phoneDigits}?text=${encodeURIComponent(n)}`}function p({service:t,car:n,body:e,date:o,comment:s}){return[t&&`Услуга: ${t}`,n&&`Марка: ${n}`,e&&`Класс: ${e}`,o&&`Удобный день: ${o}`,s&&`Комментарий: ${s}`].filter(Boolean).join(`
+`).slice(0,500)}export{p as b,a as w};

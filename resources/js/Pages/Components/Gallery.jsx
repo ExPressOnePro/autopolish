@@ -1,72 +1,59 @@
-import { useEffect, useState } from 'react';
-import axiosInstance from '@/Pages/axiosInstance.js';
 import OptimizedImage from '@/Components/OptimizedImage';
-import { GALLERY_FALLBACKS, normalizeGalleryItems } from '@/utils/imagePath';
+import { GALLERY_PAIRS } from '@/data/galleryPairs';
+
+function PairCard({ title, before, after }) {
+    return (
+        <article className="space-y-2">
+            {title && (
+                <h3 className="text-sm text-gray-400 font-medium px-0.5">{title}</h3>
+            )}
+            <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
+                <div className="relative overflow-hidden rounded-lg border border-white/5">
+                    <OptimizedImage
+                        src={before}
+                        alt={`${title || 'Работа'} — до`}
+                        aspectRatio="16 / 10"
+                        sizes="(max-width: 768px) 50vw, 25vw"
+                        wrapperClassName="rounded-lg"
+                    />
+                    <span className="absolute top-2 left-2 text-[10px] sm:text-xs tracking-wide uppercase text-white/90 bg-black/55 px-1.5 py-0.5 rounded">
+                        До
+                    </span>
+                </div>
+                <div className="relative overflow-hidden rounded-lg border border-white/5">
+                    <OptimizedImage
+                        src={after}
+                        alt={`${title || 'Работа'} — после`}
+                        aspectRatio="16 / 10"
+                        sizes="(max-width: 768px) 50vw, 25vw"
+                        wrapperClassName="rounded-lg"
+                    />
+                    <span className="absolute top-2 left-2 text-[10px] sm:text-xs tracking-wide uppercase text-cyan-100/90 bg-black/55 px-1.5 py-0.5 rounded">
+                        После
+                    </span>
+                </div>
+            </div>
+        </article>
+    );
+}
 
 export default function Gallery() {
-    const [gallery, setGallery] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState('');
-
-    useEffect(() => {
-        let cancelled = false;
-
-        const fetchGallery = async () => {
-            setLoading(true);
-            setError('');
-            try {
-                const res = await axiosInstance.get('/gallery');
-                if (!cancelled) {
-                    setGallery(normalizeGalleryItems(res.data));
-                }
-            } catch (err) {
-                console.error('Ошибка загрузки галереи:', err);
-                if (!cancelled) {
-                    setError('Не удалось загрузить фото');
-                    setGallery(GALLERY_FALLBACKS);
-                }
-            } finally {
-                if (!cancelled) setLoading(false);
-            }
-        };
-
-        fetchGallery();
-        return () => { cancelled = true; };
-    }, []);
-
     return (
         <div className="mx-auto px-4 max-w-6xl">
             <h2 className="text-2xl sm:text-3xl mb-6 font-semibold text-center text-white">
                 Галерея работ
             </h2>
 
-            {loading ? (
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
-                    {Array(6).fill(0).map((_, i) => (
-                        <div
-                            key={i}
-                            className="aspect-[4/3] rounded-lg bg-gray-700/80 animate-pulse"
-                        />
-                    ))}
-                </div>
-            ) : gallery.length === 0 ? (
-                <p className="text-center text-gray-400 py-8">
-                    {error || 'Фотографии скоро появятся'}
-                </p>
-            ) : (
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
-                    {gallery.map((img, i) => (
-                        <OptimizedImage
-                            key={`${img}-${i}`}
-                            src={img}
-                            alt={`Работа Prime Detail ${i + 1}`}
-                            aspectRatio="4 / 3"
-                            sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                            wrapperClassName="rounded-lg shadow-md"
-                        />
-                    ))}
-                </div>
-            )}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
+                {GALLERY_PAIRS.map((pair) => (
+                    <PairCard
+                        key={pair.id}
+                        title={pair.title}
+                        before={pair.before}
+                        after={pair.after}
+                    />
+                ))}
+            </div>
         </div>
     );
 }

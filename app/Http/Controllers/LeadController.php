@@ -24,7 +24,7 @@ class LeadController extends Controller
             $path = $request->file('photo')->store('leads', 'public');
         }
 
-        $text = "📩 Новая заявка с сайта Prime Detail\n";
+        $text = "📩 Новая заявка с сайта " . config('site.name') . "\n";
         if ($request->name) {
             $text .= "Имя: {$request->name}\n";
         }

@@ -77,12 +77,15 @@ export default function ServicesFull() {
                             </div>
 
                             <button
-                                onClick={() =>
-                                    document.getElementById('Контакты')?.scrollIntoView({ behavior: 'smooth' })
-                                }
-                                className="mt-4 w-full sm:w-auto bg-gradient-to-r from-blue-500 to-cyan-500 text-white py-2.5 px-4 rounded-xl shadow hover:opacity-90 transition-all"
+                                type="button"
+                                onClick={() => {
+                                    if (typeof window !== 'undefined') {
+                                        window.dispatchEvent(new CustomEvent('open-lead-modal'));
+                                    }
+                                }}
+                                className="btn-blue mt-4 w-full sm:w-auto"
                             >
-                                Записаться
+                                Отправить заявку
                             </button>
                         </div>
                     </article>

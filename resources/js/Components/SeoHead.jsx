@@ -9,19 +9,23 @@ export default function SeoHead({
     url,
     averageRating = 0,
     totalReviews = 0,
+    service = null,
 }) {
     const canonical = url || (typeof window !== 'undefined' ? window.location.origin : '');
-    const ogImage = image?.startsWith('http') ? image : `${canonical}${image}`;
+    const origin = canonical.replace(/\/uslugi\/[^/]+\/?$/, '');
+    const ogImage = image?.startsWith('http') ? image : `${origin}${image}`;
+    const businessId = `${origin}/#business`;
 
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'AutoRepair',
-        name: `${site.name} — ${site.legalName}`,
+    const business = {
+        '@type': 'AutomotiveBusiness',
+        '@id': businessId,
+        name: site.name,
         description,
-        url: canonical,
+        url: origin || canonical,
         telephone: site.phone,
         email: site.email,
-        image: `${canonical}${site.logo}`,
+        image: ogImage,
+        logo: `${origin}${site.logo}`,
         address: {
             '@type': 'PostalAddress',
             streetAddress: site.address.street,
@@ -33,7 +37,12 @@ export default function SeoHead({
             latitude: site.geo.lat,
             longitude: site.geo.lng,
         },
-        openingHours: 'Mo-Sa 09:00-19:00',
+        openingHoursSpecification: {
+            '@type': 'OpeningHoursSpecification',
+            dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+            opens: '09:00',
+            closes: '19:00',
+        },
         priceRange: '$$',
         areaServed: {
             '@type': 'City',
@@ -49,6 +58,26 @@ export default function SeoHead({
                 worstRating: 1,
             },
         }),
+    };
+
+    const graph = [business];
+    if (service?.name) {
+        graph.push({
+            '@type': 'Service',
+            name: service.name,
+            description: service.description || description,
+            url: canonical,
+            areaServed: {
+                '@type': 'City',
+                name: 'Chișinău',
+            },
+            provider: { '@id': businessId },
+        });
+    }
+
+    const jsonLd = {
+        '@context': 'https://schema.org',
+        '@graph': graph,
     };
 
     return (
@@ -71,6 +100,7 @@ export default function SeoHead({
             <meta property="og:description" content={description} />
             <meta property="og:url" content={canonical} />
             <meta property="og:image" content={ogImage} />
+            <meta property="og:image:alt" content={`Полировка капота после работы ${site.name}, Кишинёв`} />
             <meta property="og:locale" content="ru_MD" />
 
             <meta name="twitter:card" content="summary_large_image" />

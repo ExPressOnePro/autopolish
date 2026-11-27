@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Review;
+use App\Services\GoogleReviews;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 
@@ -29,24 +30,25 @@ class ReviewController extends Controller
             ]);
         }
 
-        $review = Review::create([
+        Review::create([
             'name' => $request->name,
             'message' => $request->message,
             'rating' => $request->rating,
             'ip' => $userIp,
+            'is_published' => false,
         ]);
 
         Cache::forget('landing.review_stats');
+        Cache::forget('landing.review_stats.published');
 
         return response()->json([
             'status' => 'success',
-            'review' => $review
         ]);
     }
 
 
-    public function list()
+    public function list(GoogleReviews $googleReviews)
     {
-        return Review::orderByDesc('created_at')->take(20)->get();
+        return response()->json($googleReviews->forLanding());
     }
 }

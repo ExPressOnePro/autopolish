@@ -1,0 +1,1 @@
+import{j as i}from"./vendor-react-CSLp0V1c.js";import{s as o}from"./site-IJrathbh.js";function n({className:t="h-10 w-auto object-contain"}){return i.jsx("img",{src:o.logo,alt:o.logoAlt,width:328,height:328,decoding:"async",className:t})}export{n as L};

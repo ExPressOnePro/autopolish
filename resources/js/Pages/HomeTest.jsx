@@ -1,10 +1,11 @@
-import React, { lazy, Suspense, useState } from 'react';
+import React, { lazy, Suspense } from 'react';
 import BeforeAfter from '@/Pages/Components/BeforeAfter.jsx';
 import Hero from '@/Pages/Components/Hero.jsx';
 import SaleReady360 from '@/Pages/Components/SaleReady360.jsx';
 import ServiceCardsDetailed from '@/Pages/Components/ServiceCardsDetailed.jsx';
 import Header from '@/Pages/Components/Header.jsx';
 import Reviews from '@/Pages/Components/Reviews.jsx';
+import LeadModal, { openLeadModal } from '@/Pages/Components/LeadModal.jsx';
 import SeoHead from '@/Components/SeoHead.jsx';
 import Logo from '@/Components/Logo.jsx';
 import { site } from '@/config/site';
@@ -24,13 +25,21 @@ function SectionFallback({ label }) {
     );
 }
 
-export default function HomeTest({ image, before, after, averageRating, totalReviews, reviews = [], siteUrl }) {
-    const [clip, setClip] = useState(50);
+export default function HomeTest({
+    image,
+    before,
+    after,
+    averageRating,
+    totalReviews,
+    reviews = [],
+    reviewsUrl,
+    writeUrl,
+    mapsUrl,
+    siteUrl,
+}) {
     const heroImage = normalizeImagePath(image);
     const beforeImage = normalizeImagePath(before);
     const afterImage = normalizeImagePath(after);
-
-    const handleRange = (e) => setClip(Number(e.target.value));
 
     const scrollToId = (id) => {
         const tryScroll = () => {
@@ -46,12 +55,7 @@ export default function HomeTest({ image, before, after, averageRating, totalRev
 
     return (
         <div className="relative text-[#eaf2fb] font-sans min-h-screen overflow-x-hidden scroll-smooth">
-            <SeoHead
-                url={siteUrl}
-                image={heroImage}
-                averageRating={averageRating}
-                totalReviews={totalReviews}
-            />
+            <SeoHead url={siteUrl} />
 
             <div className="absolute inset-0 -z-10 overflow-hidden pointer-events-none">
                 <div className="absolute inset-0 bg-gradient-to-b from-[#05080c] to-[#0b1220]" />
@@ -60,24 +64,32 @@ export default function HomeTest({ image, before, after, averageRating, totalRev
 
             <Header scrollToId={scrollToId} />
 
-            <a
-                href="#Контакты"
-                className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 bg-gradient-to-r from-green-500 to-emerald-500 text-white px-4 py-2.5 sm:px-6 sm:py-3 text-sm sm:text-base rounded-full shadow-lg hover:scale-105 transition z-50 mb-[env(safe-area-inset-bottom)]"
-            >
-                Записаться
-            </a>
+            <LeadModal />
 
-            <Hero image={heroImage} averageRating={averageRating} totalReviews={totalReviews} />
+            <button
+                type="button"
+                onClick={openLeadModal}
+                className="fixed bottom-4 right-4 z-50 mb-[env(safe-area-inset-bottom)] rounded-full bg-gradient-to-r from-green-500 to-emerald-500 px-4 py-2.5 text-sm text-white shadow-lg transition hover:scale-105 sm:bottom-6 sm:right-6 sm:px-6 sm:py-3 sm:text-base"
+            >
+                Отправить заявку
+            </button>
+
+            <Hero
+                image={heroImage}
+                averageRating={averageRating}
+                totalReviews={totalReviews}
+                mapsUrl={mapsUrl}
+            />
 
             <div id="Услуги" className="container mx-auto">
                 <ServiceCardsDetailed />
             </div>
 
-            <BeforeAfter before={beforeImage} after={afterImage} clip={clip} handleRange={handleRange} />
+            <BeforeAfter before={beforeImage} after={afterImage} />
 
             <SaleReady360 scrollToId={scrollToId} />
 
-            <section id="Галерея" className="mx-auto py-10 sm:py-14 max-w-6xl">
+            <section id="Галерея" className="container mx-auto py-10 sm:py-14 max-w-6xl">
                 <Suspense fallback={<SectionFallback label="Загрузка галереи..." />}>
                     <Gallery />
                 </Suspense>
@@ -88,6 +100,8 @@ export default function HomeTest({ image, before, after, averageRating, totalRev
                     initialReviews={reviews}
                     averageRating={averageRating}
                     totalReviews={totalReviews}
+                    reviewsUrl={reviewsUrl}
+                    writeUrl={writeUrl}
                 />
             </section>
 

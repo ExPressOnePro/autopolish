@@ -9,5 +9,9 @@ class Review extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'message', 'rating', 'ip', 'created_at'];
+    protected $fillable = ['name', 'message', 'rating', 'ip', 'created_at', 'is_published'];
+
+    protected $casts = [
+        'is_published' => 'boolean',
+    ];
 }

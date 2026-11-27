@@ -116,7 +116,7 @@ export default function ContactForm() {
                     {/* Кнопка */}
                     <button
                         type="submit"
-                        className="w-full bg-blue-600 text-white font-semibold py-4 rounded-2xl hover:bg-blue-700 transition duration-300 shadow-lg"
+                        className="btn-blue w-full !py-4"
                     >
                         Отправить
                     </button>

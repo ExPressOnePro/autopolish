@@ -4,7 +4,7 @@ export default function Pricing({ scrollToId }) {
     const packages = [
         {
             title: "Light • Обновление блеска",
-            price: "",
+            price: "Сумма после осмотра",
             note: "",
             desc: "Быстрое восстановление блеска и защита поверхности до 3 месяцев.",
             features: [
@@ -20,7 +20,7 @@ export default function Pricing({ scrollToId }) {
 
         {
             title: "Sale Ready • Подготовка к продаже",
-            price: "",
+            price: "Сумма после осмотра",
             note: "",
             desc: "Полная подготовка автомобиля, чтобы он выглядел как из автосалона и продавался быстрее и дороже.",
             features: [
@@ -40,7 +40,7 @@ export default function Pricing({ scrollToId }) {
         },
         {
             title: "Pro • Коррекция + 12 мес защита",
-            price: "",
+            price: "Сумма после осмотра",
             note: "",
             desc: "Глубокая полировка с керамикой 9H для стойкого блеска и защиты.",
             features: [
@@ -98,12 +98,7 @@ export default function Pricing({ scrollToId }) {
                                 </p>
                             )}
 
-                            <div className="text-3xl font-bold mb-4 text-white">
-                                {pkg.price}{" "}
-                                <small className="text-gray-400 text-sm font-normal">
-                                    {pkg.note}
-                                </small>
-                            </div>
+                            <p className="text-xl font-semibold mb-4 text-white">{pkg.price}</p>
 
                             <ul className="mb-6 space-y-2">
                                 {pkg.features.map((f, j) => (
@@ -127,14 +122,19 @@ export default function Pricing({ scrollToId }) {
                         </div>
 
                         <button
-                            onClick={() => scrollToId?.('Контакты')}
-                            className={`mt-auto py-2 rounded-xl shadow transition-all ${
+                            type="button"
+                            onClick={() => {
+                                if (typeof window !== 'undefined') {
+                                    window.dispatchEvent(new CustomEvent('open-lead-modal'));
+                                }
+                            }}
+                            className={`mt-auto w-full ${
                                 pkg.highlight
-                                    ? "bg-gradient-to-r from-green-500 to-emerald-500 text-white hover:opacity-90"
-                                    : "bg-gradient-to-r from-blue-500 to-cyan-500 text-white hover:opacity-90"
+                                    ? 'rounded-full border border-emerald-300/70 bg-gradient-to-r from-emerald-500 to-green-600 py-3 font-semibold text-white shadow-[0_8px_20px_rgba(0,0,0,0.35)]'
+                                    : 'btn-blue'
                             }`}
                         >
-                            Записаться
+                            Отправить заявку
                         </button>
                     </div>
                 ))}

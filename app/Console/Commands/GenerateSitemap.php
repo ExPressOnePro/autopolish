@@ -16,14 +16,26 @@ class GenerateSitemap extends Command
     {
         $base = rtrim(config('app.url'), '/');
 
-        Sitemap::create()
-            ->add(
-                Url::create('/')
-                    ->setPriority(1.0)
+        $sitemap = Sitemap::create();
+        $pages = [
+            '/' => 1.0,
+            '/uslugi/polirovka' => 0.8,
+            '/uslugi/fary' => 0.8,
+            '/uslugi/keramika' => 0.8,
+            '/uslugi/ppf' => 0.8,
+            '/uslugi/prodazha' => 0.8,
+        ];
+
+        foreach ($pages as $path => $priority) {
+            $sitemap->add(
+                Url::create($path)
+                    ->setPriority($priority)
                     ->setChangeFrequency(Url::CHANGE_FREQUENCY_WEEKLY)
                     ->setLastModificationDate(now())
-            )
-            ->writeToFile(public_path('sitemap.xml'));
+            );
+        }
+
+        $sitemap->writeToFile(public_path('sitemap.xml'));
 
         $robots = implode("\n", [
             'User-agent: *',

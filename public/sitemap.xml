@@ -6,4 +6,9 @@
         <changefreq>weekly</changefreq>
         <priority>1.0</priority>
             </url>
+    <url><loc>https://avtopolirovka.md/uslugi/polirovka</loc></url>
+    <url><loc>https://avtopolirovka.md/uslugi/fary</loc></url>
+    <url><loc>https://avtopolirovka.md/uslugi/keramika</loc></url>
+    <url><loc>https://avtopolirovka.md/uslugi/ppf</loc></url>
+    <url><loc>https://avtopolirovka.md/uslugi/prodazha</loc></url>
 </urlset>

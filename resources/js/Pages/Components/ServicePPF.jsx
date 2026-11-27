@@ -51,7 +51,7 @@ export default function ServicePPF() {
 
                         <button
                             onClick={() => document.getElementById('book')?.scrollIntoView({ behavior: 'smooth' })}
-                            className="px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white font-semibold rounded-xl shadow-md transition-all"
+                            className="btn-blue"
                         >
                             Записаться на оклейку
                         </button>
